@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Fasting Tracker – Preview</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #1a1a2e;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 24px 16px 40px;
+    }
+
+    h1 {
+      color: #fff;
+      font-size: 18px;
+      margin-bottom: 8px;
+      letter-spacing: 0.5px;
+    }
+    .subtitle { color: #9CA3AF; font-size: 13px; margin-bottom: 28px; }
+
+    /* Phone shell */
+    .phone {
+      width: 375px;
+      max-width: 100%;
+      background: #F9FAFB;
+      border-radius: 44px;
+      overflow: hidden;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.6);
+      border: 8px solid #111;
+      position: relative;
+    }
+
+    /* Status bar */
+    .status-bar {
+      background: #FF6B35;
+      padding: 14px 20px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* Header */
+    .header {
+      background: #FF6B35;
+      padding: 10px 20px 16px;
+      color: #fff;
+      font-size: 18px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    /* Screen */
+    .screen {
+      display: none;
+      min-height: 560px;
+      background: #F9FAFB;
+      padding: 24px 20px;
+    }
+    .screen.active { display: block; }
+
+    /* ── TIMER SCREEN ─────────────────── */
+    .timer-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 32px;
+    }
+    .timer-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #6B7280;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+    .protocol-badge {
+      background: #FFF0EB;
+      color: #FF6B35;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: 20px;
+      padding: 4px 14px;
+      margin-bottom: 32px;
+    }
+    .timer-ring {
+      width: 210px;
+      height: 210px;
+      position: relative;
+      margin-bottom: 32px;
+    }
+    .timer-ring svg {
+      transform: rotate(-90deg);
+    }
+    .timer-ring .ring-bg { fill: none; stroke: #FFE8E0; stroke-width: 10; }
+    .timer-ring .ring-fg { fill: none; stroke: #FF6B35; stroke-width: 10; stroke-linecap: round;
+      stroke-dasharray: 565; stroke-dashoffset: 141; transition: stroke-dashoffset 1s; }
+    .timer-inner {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .timer-digits { font-size: 38px; font-weight: 800; color: #FF6B35; letter-spacing: -1px; }
+    .timer-sub { font-size: 12px; color: #9CA3AF; margin-top: 4px; }
+    .info-row {
+      display: flex;
+      gap: 40px;
+      margin-bottom: 36px;
+    }
+    .info-block { text-align: center; }
+    .info-val { font-size: 22px; font-weight: 800; color: #111827; }
+    .info-lbl { font-size: 12px; color: #9CA3AF; margin-top: 2px; }
+    .start-btn {
+      background: #FF6B35;
+      color: #fff;
+      border: none;
+      border-radius: 32px;
+      padding: 16px 64px;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s, background 0.2s;
+    }
+    .start-btn:active { transform: scale(0.97); }
+    .start-btn.active-fast { background: #EF4444; }
+
+    /* ── HISTORY SCREEN ───────────────── */
+    .record-list { display: flex; flex-direction: column; gap: 12px; }
+    .record-card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .rec-date { font-size: 15px; font-weight: 600; color: #111827; }
+    .rec-type { font-size: 12px; color: #6B7280; margin-top: 2px; }
+    .rec-right { text-align: right; }
+    .rec-dur { font-size: 16px; font-weight: 700; color: #FF6B35; }
+    .badge {
+      display: inline-block;
+      border-radius: 12px;
+      padding: 3px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+    .badge-green { background: #D1FAE5; color: #065F46; }
+    .badge-gray  { background: #E5E7EB; color: #374151; }
+
+    /* ── STATS SCREEN ─────────────────── */
+    .stats-card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .stats-card-title { font-size: 15px; font-weight: 700; color: #111827; margin-bottom: 14px; }
+    .stats-row { display: flex; justify-content: space-around; margin-bottom: 12px; }
+    .stat-item { text-align: center; flex: 1; }
+    .stat-val { font-size: 26px; font-weight: 800; color: #FF6B35; }
+    .stat-lbl { font-size: 11px; color: #6B7280; margin-top: 3px; }
+    .big-protocol { font-size: 52px; font-weight: 900; color: #FF6B35; text-align: center; }
+    .big-protocol-sub { font-size: 13px; color: #6B7280; text-align: center; margin-top: 4px; }
+
+    /* ── SETTINGS SCREEN ──────────────── */
+    .settings-section {
+      background: #fff;
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .settings-section-title { font-size: 14px; font-weight: 700; color: #111827; margin-bottom: 14px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .protocol-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+    .proto-chip {
+      border: 1.5px solid #E5E7EB;
+      border-radius: 20px;
+      padding: 7px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #374151;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .proto-chip.selected { background: #FF6B35; border-color: #FF6B35; color: #fff; }
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 0;
+      border-bottom: 1px solid #F3F4F6;
+    }
+    .toggle-row:last-child { border-bottom: none; }
+    .toggle-lbl { font-size: 15px; color: #374151; }
+    .toggle {
+      width: 44px; height: 26px;
+      background: #FF6B35;
+      border-radius: 13px;
+      position: relative;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .toggle.off { background: #D1D5DB; }
+    .toggle::after {
+      content: '';
+      position: absolute;
+      width: 20px; height: 20px;
+      background: #fff;
+      border-radius: 50%;
+      top: 3px; right: 3px;
+      transition: right 0.2s;
+    }
+    .toggle.off::after { right: auto; left: 3px; }
+    .danger-btn {
+      border: 1.5px solid #EF4444;
+      border-radius: 10px;
+      padding: 13px;
+      text-align: center;
+      color: #EF4444;
+      font-weight: 600;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    /* Tab bar */
+    .tab-bar {
+      background: #fff;
+      border-top: 1px solid #E5E7EB;
+      display: flex;
+      padding: 8px 0 20px;
+    }
+    .tab {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      padding: 6px 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tab svg { width: 24px; height: 24px; }
+    .tab-label { font-size: 10px; font-weight: 600; }
+    .tab.active .tab-label { color: #FF6B35; }
+    .tab.active svg path, .tab.active svg rect, .tab.active svg circle { stroke: #FF6B35; }
+    .tab:not(.active) .tab-label { color: #9CA3AF; }
+    .tab:not(.active) svg path, .tab:not(.active) svg rect, .tab:not(.active) svg circle { stroke: #9CA3AF; }
+
+    /* Nav label map */
+    .nav-label { display: none; }
+
+    /* Desktop hint */
+    .hint {
+      color: #6B7280;
+      font-size: 12px;
+      margin-top: 20px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <h1>Fasting Tracker</h1>
+  <p class="subtitle">Tap the tabs below to preview each screen</p>
+
+  <div class="phone">
+    <!-- Status bar -->
+    <div class="status-bar">
+      <span>9:41</span>
+      <span>&#9679;&#9679;&#9679; WiFi 100%</span>
+    </div>
+
+    <!-- Header -->
+    <div class="header" id="header-title">Timer</div>
+
+    <!-- ── TIMER SCREEN ── -->
+    <div class="screen active timer-screen" id="screen-timer">
+      <div class="timer-title">Current Fast</div>
+      <div class="protocol-badge">16:8 Protocol</div>
+
+      <div class="timer-ring">
+        <svg viewBox="0 0 210 210" width="210" height="210">
+          <circle class="ring-bg" cx="105" cy="105" r="90"/>
+          <circle class="ring-fg" cx="105" cy="105" r="90" id="ring-progress"/>
+        </svg>
+        <div class="timer-inner">
+          <div class="timer-digits" id="timer-display">11:24:37</div>
+          <div class="timer-sub" id="timer-sub">elapsed</div>
+        </div>
+      </div>
+
+      <div class="info-row">
+        <div class="info-block">
+          <div class="info-val">16h</div>
+          <div class="info-lbl">Fasting</div>
+        </div>
+        <div class="info-block">
+          <div class="info-val">8h</div>
+          <div class="info-lbl">Eating</div>
+        </div>
+        <div class="info-block">
+          <div class="info-val" id="pct-done">71%</div>
+          <div class="info-lbl">Complete</div>
+        </div>
+      </div>
+
+      <button class="start-btn active-fast" id="fast-btn" onclick="toggleFast()">End Fast</button>
+    </div>
+
+    <!-- ── HISTORY SCREEN ── -->
+    <div class="screen" id="screen-history">
+      <div class="record-list">
+        <div class="record-card">
+          <div>
+            <div class="rec-date">Today, Apr 9</div>
+            <div class="rec-type">16:8 Protocol</div>
+          </div>
+          <div class="rec-right">
+            <div class="rec-dur">16h 02m</div>
+            <span class="badge badge-green">Completed</span>
+          </div>
+        </div>
+        <div class="record-card">
+          <div>
+            <div class="rec-date">Yesterday, Apr 8</div>
+            <div class="rec-type">16:8 Protocol</div>
+          </div>
+          <div class="rec-right">
+            <div class="rec-dur">14h 45m</div>
+            <span class="badge badge-gray">Partial</span>
+          </div>
+        </div>
+        <div class="record-card">
+          <div>
+            <div class="rec-date">Apr 7</div>
+            <div class="rec-type">18:6 Protocol</div>
+          </div>
+          <div class="rec-right">
+            <div class="rec-dur">18h 10m</div>
+            <span class="badge badge-green">Completed</span>
+          </div>
+        </div>
+        <div class="record-card">
+          <div>
+            <div class="rec-date">Apr 6</div>
+            <div class="rec-type">16:8 Protocol</div>
+          </div>
+          <div class="rec-right">
+            <div class="rec-dur">16h 00m</div>
+            <span class="badge badge-green">Completed</span>
+          </div>
+        </div>
+        <div class="record-card">
+          <div>
+            <div class="rec-date">Apr 5</div>
+            <div class="rec-type">14:10 Protocol</div>
+          </div>
+          <div class="rec-right">
+            <div class="rec-dur">15h 33m</div>
+            <span class="badge badge-green">Completed</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── STATS SCREEN ── -->
+    <div class="screen" id="screen-stats">
+      <div class="stats-card">
+        <div class="stats-card-title">This Week</div>
+        <div class="stats-row">
+          <div class="stat-item"><div class="stat-val">5</div><div class="stat-lbl">Fasts Completed</div></div>
+          <div class="stat-item"><div class="stat-val">15h48m</div><div class="stat-lbl">Avg Duration</div></div>
+        </div>
+        <div class="stats-row">
+          <div class="stat-item"><div class="stat-val">18h10m</div><div class="stat-lbl">Longest Fast</div></div>
+          <div class="stat-item"><div class="stat-val">83%</div><div class="stat-lbl">Success Rate</div></div>
+        </div>
+      </div>
+      <div class="stats-card">
+        <div class="stats-card-title">All Time</div>
+        <div class="stats-row">
+          <div class="stat-item"><div class="stat-val">42</div><div class="stat-lbl">Total Fasts</div></div>
+          <div class="stat-item"><div class="stat-val">638h</div><div class="stat-lbl">Total Hours</div></div>
+        </div>
+        <div class="stats-row">
+          <div class="stat-item"><div class="stat-val">5</div><div class="stat-lbl">Current Streak</div></div>
+          <div class="stat-item"><div class="stat-val">12</div><div class="stat-lbl">Best Streak</div></div>
+        </div>
+      </div>
+      <div class="stats-card">
+        <div class="big-protocol">16:8</div>
+        <div class="big-protocol-sub">Preferred protocol · used in 78% of fasts</div>
+      </div>
+    </div>
+
+    <!-- ── SETTINGS SCREEN ── -->
+    <div class="screen" id="screen-settings" style="padding-top:20px;">
+      <div class="settings-section">
+        <div class="settings-section-title">Fasting Protocol</div>
+        <div class="protocol-grid" id="proto-grid">
+          <div class="proto-chip" onclick="selectProto(this)">12:12</div>
+          <div class="proto-chip" onclick="selectProto(this)">14:10</div>
+          <div class="proto-chip selected" onclick="selectProto(this)">16:8</div>
+          <div class="proto-chip" onclick="selectProto(this)">18:6</div>
+          <div class="proto-chip" onclick="selectProto(this)">20:4</div>
+          <div class="proto-chip" onclick="selectProto(this)">24:0</div>
+        </div>
+      </div>
+      <div class="settings-section">
+        <div class="settings-section-title">Notifications</div>
+        <div class="toggle-row">
+          <span class="toggle-lbl">Enable Notifications</span>
+          <div class="toggle" onclick="this.classList.toggle('off')"></div>
+        </div>
+        <div class="toggle-row">
+          <span class="toggle-lbl">Reminder Sound</span>
+          <div class="toggle" onclick="this.classList.toggle('off')"></div>
+        </div>
+        <div class="toggle-row">
+          <span class="toggle-lbl">Fast End Alert</span>
+          <div class="toggle off" onclick="this.classList.toggle('off')"></div>
+        </div>
+      </div>
+      <div class="settings-section">
+        <div class="settings-section-title">Data</div>
+        <div class="danger-btn">Clear All Records</div>
+      </div>
+    </div>
+
+    <!-- Tab bar -->
+    <div class="tab-bar">
+      <!-- Timer -->
+      <div class="tab active" onclick="switchTab('timer','Timer')" id="tab-timer">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2a10 10 0 1 0 0 20A10 10 0 0 0 12 2z"/>
+          <path d="M12 6v6l4 2"/>
+        </svg>
+        <span class="tab-label">Timer</span>
+      </div>
+      <!-- History -->
+      <div class="tab" onclick="switchTab('history','History')" id="tab-history">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2"/>
+          <path d="M16 2v4M8 2v4M3 10h18"/>
+        </svg>
+        <span class="tab-label">History</span>
+      </div>
+      <!-- Stats -->
+      <div class="tab" onclick="switchTab('stats','Stats')" id="tab-stats">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 20V10M12 20V4M6 20v-6"/>
+        </svg>
+        <span class="tab-label">Stats</span>
+      </div>
+      <!-- Settings -->
+      <div class="tab" onclick="switchTab('settings','Settings')" id="tab-settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+        <span class="tab-label">Settings</span>
+      </div>
+    </div>
+  </div>
+
+  <p class="hint">Interactive preview · tap tabs and buttons</p>
+
+  <script>
+    // Tab switching
+    function switchTab(name, label) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.getElementById('screen-' + name).classList.add('active');
+      document.getElementById('tab-' + name).classList.add('active');
+      document.getElementById('header-title').textContent = label;
+    }
+
+    // Protocol chip selection
+    function selectProto(el) {
+      document.querySelectorAll('.proto-chip').forEach(c => c.classList.remove('selected'));
+      el.classList.add('selected');
+    }
+
+    // Live timer
+    let fasting = true;
+    let startTime = Date.now() - (11 * 3600 + 24 * 60 + 37) * 1000;
+    const TARGET = 16 * 3600;
+    const CIRCUMFERENCE = 2 * Math.PI * 90; // 565.5
+
+    function pad(n) { return String(Math.floor(n)).padStart(2, '0'); }
+
+    function tick() {
+      if (!fasting) return;
+      const elapsed = Math.floor((Date.now() - startTime) / 1000);
+      const h = Math.floor(elapsed / 3600);
+      const m = Math.floor((elapsed % 3600) / 60);
+      const s = elapsed % 60;
+      document.getElementById('timer-display').textContent = pad(h) + ':' + pad(m) + ':' + pad(s);
+      const pct = Math.min(1, elapsed / TARGET);
+      document.getElementById('ring-progress').style.strokeDashoffset = CIRCUMFERENCE * (1 - pct);
+      document.getElementById('pct-done').textContent = Math.round(pct * 100) + '%';
+    }
+
+    function toggleFast() {
+      const btn = document.getElementById('fast-btn');
+      if (fasting) {
+        fasting = false;
+        btn.textContent = 'Start Fast';
+        btn.classList.remove('active-fast');
+        document.getElementById('timer-sub').textContent = 'not fasting';
+        document.getElementById('ring-progress').style.strokeDashoffset = CIRCUMFERENCE;
+        document.getElementById('timer-display').textContent = '00:00:00';
+        document.getElementById('pct-done').textContent = '0%';
+      } else {
+        fasting = true;
+        startTime = Date.now();
+        btn.textContent = 'End Fast';
+        btn.classList.add('active-fast');
+        document.getElementById('timer-sub').textContent = 'elapsed';
+      }
+    }
+
+    setInterval(tick, 1000);
+    tick();
+  </script>
+</body>
+</html>
